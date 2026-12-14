@@ -282,20 +282,20 @@
         }
 
         function share() {
-            const url = window.location.href;
-            const text = `我正在用「${title}」记账，目标${formatMoney(goal)}，已存${formatMoney(current)}，一起加油！`;
-            
-            if (navigator.share) {
-                navigator.share({
-                    title: title,
-                    text: text,
-                    url: url
-                });
-            } else {
-                // 复制链接
-                prompt('复制链接分享给朋友：', url);
-            }
-        }
+    const url = window.location.href;
+    const text = `我正在用「${title}」记账，目标${formatMoney(goal)}，已存${formatMoney(current)}，一起加油！`;
+    
+    if (navigator.share) {
+        navigator.share({
+            title: title,
+            text: text,
+            url: url
+        });
+    } else {
+        // 复制链接
+        prompt('复制链接分享给朋友：', url);
+    }
+}
 
         function renderRecords() {
             const list = document.getElementById('records-list');
