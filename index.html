@@ -290,7 +290,7 @@
         let total = 14180;
         const goal = 70000;
         let records = [];
-        let currentType = 'income'; // 默认存入
+        let currentType = 'income';
 
         // 格式化金额显示
         function formatMoney(num) {
@@ -303,9 +303,9 @@
         // 设置类型
         function setType(type) {
             currentType = type;
-            const incomeBtn = document.getElementById('income-btn');
-            const expenseBtn = document.getElementById('expense-btn');
-            const submitBtn = document.getElementById('submit-btn');
+            var incomeBtn = document.getElementById('income-btn');
+            var expenseBtn = document.getElementById('expense-btn');
+            var submitBtn = document.getElementById('submit-btn');
             
             if (type === 'income') {
                 incomeBtn.className = 'type-btn active-income';
@@ -324,7 +324,7 @@
 
         // 页面加载时恢复数据
         window.onload = function() {
-            const saved = localStorage.getItem('moneyRecords');
+            var saved = localStorage.getItem('moneyRecords');
             if (saved) {
                 records = JSON.parse(saved);
                 total = parseInt(localStorage.getItem('total')) || 14180;
@@ -334,12 +334,12 @@
         };
 
         function addRecord() {
-            const amount = parseInt(document.getElementById('amount').value);
+            var amount = parseInt(document.getElementById('amount').value);
             if (!amount || amount <= 0) {
                 alert('请输入有效金额');
                 return;
             }
 
-            const record = {
+            var record = {
                 amount: amount,
-             
+                type: currentType
