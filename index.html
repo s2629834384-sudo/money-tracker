@@ -96,7 +96,32 @@
         input:focus {
             border-color: #4CAF50;
         }
-        button {
+        .type-selector {
+            display: flex;
+            gap: 10px;
+        }
+        .type-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .type-btn.active-income {
+            background: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+        .type-btn.active-expense {
+            background: #ff5252;
+            color: white;
+            border-color: #ff5252;
+        }
+        .submit-btn {
             width: 100%;
             padding: 14px;
             background: #4CAF50;
@@ -108,9 +133,11 @@
             cursor: pointer;
             transition: transform 0.1s;
         }
-        button:active { 
+        .submit-btn:active { 
             transform: scale(0.98);
-            background: #45a049;
+        }
+        .submit-btn.expense-mode {
+            background: #ff5252;
         }
         .records { 
             margin-top: 25px;
@@ -130,14 +157,36 @@
             align-items: center;
             border-left: 4px solid #4CAF50;
         }
+        .record-item.expense {
+            border-left-color: #ff5252;
+        }
         .record-amount { 
             font-weight: bold; 
-            color: #4CAF50; 
             font-size: 17px;
+        }
+        .record-amount.income {
+            color: #4CAF50;
+        }
+        .record-amount.expense {
+            color: #ff5252;
         }
         .record-date { 
             color: #666; 
             font-size: 13px;
+        }
+        .record-type {
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-right: 8px;
+        }
+        .record-type.income {
+            background: #e8f5e9;
+            color: #4CAF50;
+        }
+        .record-type.expense {
+            background: #ffebee;
+            color: #ff5252;
         }
         .delete-btn {
             background: #ff5252;
@@ -154,6 +203,32 @@
             padding: 40px 20px;
             font-size: 14px;
         }
+        .summary {
+            display: flex;
+            justify-content: space-around;
+            margin: 15px 0;
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+        .summary-item {
+            text-align: center;
+        }
+        .summary-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .summary-value.income {
+            color: #4CAF50;
+        }
+        .summary-value.expense {
+            color: #ff5252;
+        }
+        .summary-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 3px;
+        }
     </style>
 </head>
 <body>
@@ -168,7 +243,7 @@
         <div class="stats">
             <div class="stat-item">
                 <div class="stat-value" id="current">1.42万</div>
-                <div class="stat-label">当前存款</div>
+                <div class="stat-label">净资产</div>
             </div>
             <div class="stat-item">
                 <div class="stat-value" style="color: #667eea;">7万</div>
@@ -180,15 +255,32 @@
             </div>
         </div>
 
+        <div class="summary">
+            <div class="summary-item">
+                <div class="summary-value income" id="total-income">¥0</div>
+                <div class="summary-label">总收入</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-value expense" id="total-expense">¥0</div>
+                <div class="summary-label">总支出</div>
+            </div>
+        </div>
+
         <div class="input-group">
-            <input type="number" id="amount" placeholder="输入今日存入金额" min="1">
-            <button onclick="addRecord()">存入</button>
+            <input type="number" id="amount" placeholder="输入金额" min="1">
+            
+            <div class="type-selector">
+                <button class="type-btn active-income" id="income-btn" onclick="setType('income')">存入</button>
+                <button class="type-btn" id="expense-btn" onclick="setType('expense')">支出</button>
+            </div>
+            
+            <button class="submit-btn" id="submit-btn" onclick="addRecord()">确认存入</button>
         </div>
 
         <div class="records">
-            <h3>📊 存钱记录</h3>
+            <h3>📊 收支记录</h3>
             <div id="records-list">
-                <div class="empty">暂无记录，开始第一笔存款吧！</div>
+                <div class="empty">暂无记录，开始第一笔记录吧！</div>
             </div>
         </div>
     </div>
@@ -198,13 +290,36 @@
         let total = 14180;
         const goal = 70000;
         let records = [];
+        let currentType = 'income'; // 默认存入
 
-        // 格式化金额显示（万为单位）
+        // 格式化金额显示
         function formatMoney(num) {
             if (num >= 10000) {
                 return (num / 10000).toFixed(2) + '万';
             }
             return num.toLocaleString();
+        }
+
+        // 设置类型
+        function setType(type) {
+            currentType = type;
+            const incomeBtn = document.getElementById('income-btn');
+            const expenseBtn = document.getElementById('expense-btn');
+            const submitBtn = document.getElementById('submit-btn');
+            
+            if (type === 'income') {
+                incomeBtn.className = 'type-btn active-income';
+                expenseBtn.className = 'type-btn';
+                submitBtn.className = 'submit-btn';
+                submitBtn.textContent = '确认存入';
+                submitBtn.style.background = '#4CAF50';
+            } else {
+                incomeBtn.className = 'type-btn';
+                expenseBtn.className = 'type-btn active-expense';
+                submitBtn.className = 'submit-btn expense-mode';
+                submitBtn.textContent = '确认支出';
+                submitBtn.style.background = '#ff5252';
+            }
         }
 
         // 页面加载时恢复数据
@@ -227,62 +342,4 @@
 
             const record = {
                 amount: amount,
-                date: new Date().toLocaleDateString('zh-CN'),
-                time: new Date().toLocaleTimeString('zh-CN', {hour: '2-digit', minute:'2-digit'})
-            };
-
-            records.unshift(record);
-            total += amount;
-
-            localStorage.setItem('moneyRecords', JSON.stringify(records));
-            localStorage.setItem('total', total);
-
-            renderRecords();
-            updateDisplay();
-            
-            document.getElementById('amount').value = '';
-            
-            if (navigator.vibrate) navigator.vibrate(50);
-        }
-
-        function deleteRecord(index) {
-            if (confirm('确定删除这笔记录吗？')) {
-                total -= records[index].amount;
-                records.splice(index, 1);
-                localStorage.setItem('moneyRecords', JSON.stringify(records));
-                localStorage.setItem('total', total);
-                renderRecords();
-                updateDisplay();
-            }
-        }
-
-        function renderRecords() {
-            const list = document.getElementById('records-list');
-            if (records.length === 0) {
-                list.innerHTML = '<div class="empty">暂无记录，开始第一笔存款吧！</div>';
-                return;
-            }
-
-            list.innerHTML = records.map((r, i) => `
-                <div class="record-item">
-                    <div>
-                        <div class="record-date">${r.date} ${r.time}</div>
-                    </div>
-                    <div style="display: flex; align-items: center;">
-                        <span class="record-amount">+¥${r.amount}</span>
-                        <button class="delete-btn" onclick="deleteRecord(${i})">删除</button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function updateDisplay() {
-            const percent = Math.min((total / goal * 100), 100);
-            document.getElementById('progress').style.width = percent + '%';
-            document.getElementById('progress').textContent = percent.toFixed(1) + '%';
-            document.getElementById('current').textContent = formatMoney(total);
-            document.getElementById('remaining').textContent = formatMoney(goal - total);
-        }
-    </script>
-</body>
-</html>
+             
