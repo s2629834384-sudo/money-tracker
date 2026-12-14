@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的记账本</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 { 
+            color: #333; 
+            text-align: center; 
+            margin-bottom: 8px;
+            font-size: 24px;
+        }
+        .subtitle { 
+            text-align: center; 
+            color: #666; 
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .back-link {
+            display: inline-block;
+            color: #667eea;
+            font-size: 14px;
+            text-decoration: none;
+            margin-bottom: 15px;
+        }
+        .progress-bar {
+            background: #e0e0e0;
+            height: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            padding: 15px 10px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+        .stat-item { 
+            text-align: center;
+            flex: 1;
+        }
+        .stat-value { 
+            font-size: 20px; 
+            font-weight: bold; 
+            color: #333;
+        }
+        .stat-label { 
+            font-size: 12px; 
+            color: #666; 
+            margin-top: 5px;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+            width: 100%;
+        }
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        input:focus {
+            border-color: #4CAF50;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        button:active { 
+            transform: scale(0.98);
+            background: #45a049;
+        }
+        .records { 
+            margin-top: 25px;
+        }
+        .records h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        .record-item {
+            background: #f9f9f9;
+            margin: 10px 0;
+            padding: 14px 16px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #4CAF50;
+        }
+        .record-amount { 
+            font-weight: bold; 
+            color: #4CAF50; 
+            font-size: 17px;
+        }
+        .record-date { 
+            color: #666; 
+            font-size: 13px;
+        }
+        .delete-btn {
+            background: #ff5252;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        .empty { 
+            text-align: center; 
+            color: #999; 
+            padding: 40px 20px;
+            font-size: 14px;
+        }
+        .share-btn {
+            background: #667eea;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← 重新生成</a>
+        
+        <h1 id="page-title">🎯 存钱挑战</h1>
+        <p class="subtitle" id="page-subtitle">用代码掌控人生</p>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress">0%</div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="current">0</div>
+                <div class="stat-label">当前存款</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" style="color: #667eea;" id="goal-display">0</div>
+                <div class="stat-label">目标金额</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" style="color: #ff9800;" id="remaining">0</div>
+                <div class="stat-label">还差</div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <input type="number" id="amount" placeholder="输入今日存入金额" min="1">
+            <button onclick="addRecord()">存入</button>
+            <button class="share-btn" onclick="share()">分享我的记账本</button>
+        </div>
+
+        <div class="records">
+            <h3>📊 存钱记录</h3>
+            <div id="records-list">
+                <div class="empty">暂无记录，开始第一笔存款吧！</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 从 URL 读取参数
+        const urlParams = new URLSearchParams(window.location.search);
+        const title = urlParams.get('title') || '我的存钱计划';
+        const goal = parseInt(urlParams.get('goal')) || 70000;
+        let current = parseInt(urlParams.get('current')) || 0;
+        
+        // 生成唯一ID（用于localStorage区分不同记账本）
+        const storageId = 'tracker_' + title + '_' + goal + '_' + current;
+        
+        let records = [];
+
+        // 初始化页面
+        function init() {
+            document.getElementById('page-title').textContent = '🎯 ' + title;
+            document.getElementById('page-subtitle').textContent = `目标：${formatMoney(goal)} | 用代码掌控人生`;
+            document.title = title;
+            
+            // 尝试恢复数据
+            const saved = localStorage.getItem(storageId + '_records');
+            if (saved) {
+                records = JSON.parse(saved);
+                current = parseInt(localStorage.getItem(storageId + '_total')) || current;
+            }
+            
+            renderRecords();
+            updateDisplay();
+        }
+
+        function formatMoney(num) {
+            if (num >= 10000) {
+                return (num / 10000).toFixed(2) + '万';
+            }
+            return num.toLocaleString();
+        }
+
+        function addRecord() {
+            const amount = parseInt(document.getElementById('amount').value);
+            if (!amount || amount <= 0) {
+                alert('请输入有效金额');
+                return;
+            }
+
+            const record = {
+                amount: amount,
+                date: new Date().toLocaleDateString('zh-CN'),
+                time: new Date().toLocaleTimeString('zh-CN', {hour: '2-digit', minute:'2-digit'})
+            };
+
+            records.unshift(record);
+            current += amount;
+
+            localStorage.setItem(storageId + '_records', JSON.stringify(records));
+            localStorage.setItem(storageId + '_total', current);
+
+            renderRecords();
+            updateDisplay();
+            
+            document.getElementById('amount').value = '';
+            
+            if (navigator.vibrate) navigator.vibrate(50);
+        }
+
+        function deleteRecord(index) {
+            if (confirm('确定删除这笔记录吗？')) {
+                current -= records[index].amount;
+                records.splice(index, 1);
+                localStorage.setItem(storageId + '_records', JSON.stringify(records));
+                localStorage.setItem(storageId + '_total', current);
+                renderRecords();
+                updateDisplay();
+            }
+        }
+
+        function share() {
+            const url = window.location.href;
+            const text = `我正在用「${title}」记账，目标${formatMoney(goal)}，已存${formatMoney(current)}，一起加油！`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: title,
+                    text: text,
+                    url: url
+                });
+            } else {
+                // 复制链接
+                prompt('复制链接分享给朋友：', url);
+            }
+        }
+
+        function renderRecords() {
+            const list = document.getElementById('records-list');
+            if (records.length === 0) {
+                list.innerHTML = '<div class="empty">暂无记录，开始第一笔存款吧！</div>';
+                return;
+            }
+
+            list.innerHTML = records.map((r, i) => `
+                <div class="record-item">
+                    <div>
+                        <div class="record-date">${r.date} ${r.time}</div>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <span class="record-amount">+¥${r.amount}</span>
+                        <button class="delete-btn" onclick="deleteRecord(${i})">删除</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateDisplay() {
+            const percent = Math.min((current / goal * 100), 100);
+            document.getElementById('progress').style.width = percent + '%';
+            document.getElementById('progress').textContent = percent.toFixed(1) + '%';
+            document.getElementById('current').textContent = formatMoney(current);
+            document.getElementById('goal-display').textContent = formatMoney(goal);
+            document.getElementById('remaining').textContent = formatMoney(goal - current);
+        }
+
+        // 启动
+        init();
+    </script>
+</body>
+</html>
