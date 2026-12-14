@@ -156,7 +156,8 @@
             const current = parseInt(document.getElementById('current').value) || 0;
             
             // 生成链接
-            const url = `tracker.html?title=${encodeURIComponent(title)}&goal=${goal}&current=${current}`;
+            const url = `./tracker.html?title=${encodeURIComponent(title)}&goal=${goal}&current=${current}`;
+
             
             // 跳转
             window.location.href = url;
