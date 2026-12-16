@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>我的存钱挑战</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #6D4C41;
+    background-image: repeating-linear-gradient(90deg, rgba(0,0,0,0.06) 0 2px, transparent 2px 90px);
+    min-height: 100vh;
+    padding: 20px 14px 60px;
+    color: #5D4037;
+    overflow-x: hidden;
+}
+.page { max-width: 480px; margin: 0 auto; position: relative; }
+
+.deco { position: absolute; pointer-events: none; z-index: 1; }
+.leaf-tl { top: -6px; left: -10px; width: 110px; animation: sway 4s ease-in-out infinite; transform-origin: top left; }
+.leaf-tr { top: 10px; right: -6px; width: 90px; animation: sway 4s ease-in-out infinite reverse; transform-origin: top right; }
+.star { font-size: 22px; animation: twinkle 2s ease-in-out infinite; }
+.star1 { top: 190px; left: 2px; }
+.star2 { top: 300px; right: 4px; animation-delay: 0.7s; }
+.star3 { top: 660px; left: 0; animation-delay: 1.2s; }
+.spark { color: #FFD54F; font-size: 18px; animation: twinkle 1.6s ease-in-out infinite; }
+.spark1 { top: 160px; right: 30px; }
+.spark2 { top: 620px; right: 10px; animation-delay: 0.5s; }
+
+.title-pill {
+    background: #FFE9A8;
+    border: 4px solid #8B6F47;
+    border-radius: 60px 45px 55px 40px / 50px 55px 45px 60px;
+    padding: 14px 20px;
+    text-align: center;
+    font-size: 26px;
+    font-weight: 800;
+    color: #4E342E;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+}
+.subtitle-pill {
+    margin: 10px auto 0;
+    width: fit-content;
+    background: #FFFDF5;
+    border: 3px dashed #7BC96F;
+    border-radius: 40px;
+    padding: 7px 22px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #558B2F;
+    position: relative;
+    z-index: 2;
+}
+
+.banner-wrap { text-align: center; margin: 6px -6px 0; position: relative; z-index: 2; }
+.banner-wrap img { width: 100%; animation: float 5s ease-in-out infinite; }
+
+.progress-card {
+    background: #FFFDF5;
+    border: 4px solid #8B6F47;
+    border-radius: 22px;
+    padding: 12px 14px;
+    margin-top: -18px;
+    position: relative;
+    z-index: 3;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+}
+.progress-track {
+    background: #E0E0E0;
+    border-radius: 50px;
+    height: 34px;
+    overflow: hidden;
+    position: relative;
+}
+.progress-fill {
+    background: linear-gradient(180deg, #8BC34A, #689F38);
+    height: 100%;
+    border-radius: 50px;
+    width: 0%;
+    transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+    min-width: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.progress-fill span {
+    color: #fff;
+    font-weight: 800;
+    font-size: 17px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    white-space: nowrap;
+}
+
+.stat-row { display: flex; gap: 10px; margin-top: 14px; }
+.stat-card {
+    flex: 1;
+    border: 4px solid #8B6F47;
+    border-radius: 20px 24px 18px 26px;
+    padding: 14px 6px 12px;
+    text-align: center;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+}
+.stat-card .num { font-size: 24px; font-weight: 800; line-height: 1.2; }
+.stat-card .label { font-size: 14px; font-weight: 700; margin-top: 2px; color: #5D4037; }
+.stat-green { background: #DCEDC8; }
+.stat-green .num { color: #33691E; }
+.stat-blue { background: #BBDEFB; }
+.stat-blue .num { color: #1565C0; }
+.stat-peach { background: #FFE0B2; }
+.stat-peach .num { color: #E65100; }
+
+.summary-bar {
+    margin-top: 14px;
+    background: #FFFDF5;
+    border: 4px solid #8B6F47;
+    border-radius: 22px;
+    display: flex;
+    padding: 14px 0;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+}
+.summary-half { flex: 1; text-align: center; }
+.summary-half + .summary-half { border-left: 3px solid #D7CCC8; }
+.summary-half .amount { font-size: 22px; font-weight: 800; }
+.summary-half .name { font-size: 14px; font-weight: 700; color: #5D4037; }
+.income-color { color: #558B2F; }
+.expense-color { color: #E53935; }
+
+.toggle-row { display: flex; gap: 12px; margin-top: 16px; }
+.toggle-btn {
+    flex: 1;
+    padding: 13px 0;
+    border: 4px solid #8B6F47;
+    border-radius: 50px;
+    font-size: 19px;
+    font-weight: 800;
+    background: #FFFDF5;
+    color: #5D4037;
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+    transition: all 0.15s;
+}
+.toggle-btn.active-in {
+    background: linear-gradient(180deg, #9CCC65, #7CB342);
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+}
+.toggle-btn.active-out {
+    background: linear-gradient(180deg, #FF8A65, #FF5252);
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+}
+.toggle-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.15); }
+
+.input-group {
+    margin-top: 12px;
+    background: #FFFDF5;
+    border: 4px solid #8B6F47;
+    border-radius: 20px 16px 22px 18px;
+    display: flex;
+    align-items: center;
+    padding: 4px 16px;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+}
+.input-group .icon { font-size: 20px; margin-right: 10px; }
+.input-group input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 17px;
+    padding: 12px 0;
+    color: #4E342E;
+    font-weight: 600;
+    min-width: 0;
+}
+.input-group input::placeholder { color: #B0A090; font-weight: 400; }
+
+.big-btn {
+    width: 100%;
+    margin-top: 14px;
+    padding: 15px 0;
+    border: 4px solid #8B6F47;
+    border-radius: 50px;
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.2);
+    transition: all 0.15s;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+}
+.big-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.2); }
+.btn-confirm { background: linear-gradient(180deg, #9CCC65, #7CB342); }
+.btn-confirm.expense-mode { background: linear-gradient(180deg, #FF8A65, #FF5252); }
+.btn-share { background: linear-gradient(180deg, #64B5F6, #42A5F5); }
+
+.records-header {
+    margin-top: 26px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #FFE9A8;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.25);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.records-header .underline {
+    flex: 1;
+    height: 4px;
+    background: repeating-linear-gradient(90deg, #FFE9A8 0 14px, transparent 14px 24px);
+    border-radius: 2px;
+}
+.record-list { margin-top: 12px; }
+.record-item {
+    background: #FFFDF5;
+    border: 3px solid #8B6F47;
+    border-radius: 16px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.12);
+    animation: popIn 0.3s ease;
+}
+.record-info { flex: 1; min-width: 0; }
+.record-note { font-size: 15px; font-weight: 700; color: #4E342E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.record-date { font-size: 12px; color: #A1887F; margin-top: 2px; }
+.record-amount { font-size: 17px; font-weight: 800; margin-right: 10px; white-space: nowrap; }
+.record-del {
+    border: 2px solid #BCAAA4;
+    background: #FBE9E7;
+    color: #E53935;
+    border-radius: 10px;
+    font-size: 12px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-weight: 700;
+}
+.empty-tip { text-align: center; color: #D7CCC8; padding: 24px 0; font-size: 15px; }
+
+.grass-footer { position: relative; margin: 30px -14px -60px; height: 90px; pointer-events: none; }
+.grass { position: absolute; bottom: 0; left: 0; right: 0; height: 46px; }
+.grass i {
+    position: absolute;
+    background: #7CB342;
+    border: 3px solid #558B2F;
+    border-radius: 50% 50% 0 0;
+    border-bottom: none;
+}
+.grass i:nth-child(1) { left: -4%; width: 40%; height: 34px; bottom: 0; }
+.grass i:nth-child(2) { left: 28%; width: 44%; height: 42px; bottom: 0; }
+.grass i:nth-child(3) { left: 62%; width: 42%; height: 36px; bottom: 0; }
+.sprout { position: absolute; font-size: 22px; animation: sway 3s ease-in-out infinite; transform-origin: bottom center; }
+.coin-deco { position: absolute; width: 60px; animation: float 4s ease-in-out infinite; }
+
+.mini-row { display: flex; gap: 10px; margin-top: 14px; }
+.mini-btn {
+    flex: 1;
+    padding: 9px 0;
+    border: 3px solid #8B6F47;
+    border-radius: 14px;
+    background: #FFFDF5;
+    color: #5D4037;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.15);
+}
+.mini-btn:active { transform: translateY(2px); box-shadow: none; }
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 90px;
+    transform: translateX(-50%) translateY(20px);
+    background: #4E342E;
+    color: #FFE9A8;
+    padding: 12px 26px;
+    border-radius: 40px;
+    font-size: 15px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s;
+    z-index: 99;
+    border: 2px solid #FFE9A8;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes sway { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+@keyframes twinkle { 0%,100% { opacity: 0.3; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes popIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+</style>
+</head>
+<body>
+<div class="page">
+
+    <img src="plant.png" class="deco leaf-tl" alt="">
+    <img src="plant.png" class="deco leaf-tr" alt="" style="transform: scaleX(-1);">
+    <span class="deco star star1">⭐</span>
+    <span class="deco star star2">⭐</span>
+    <span class="deco star star3">⭐</span>
+    <span class="deco spark spark1">✨</span>
+    <span class="deco spark spark2">✨</span>
+
+    <div class="title-pill">🎯 <span id="pageTitle">2027存钱挑战</span></div>
+    <div class="subtitle-pill">目标：<span id="subGoal">--</span> ｜ 用代码掌控人生</div>
+
+    <div class="banner-wrap"><img src="banner.png" alt="男孩和猫"></div>
+
+    <div class="progress-card">
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"><span id="progressText">0%</span></div>
+        </div>
+    </div>
+
+    <div class="stat-row">
+        <div class="stat-card stat-green">
+            <div class="num" id="netAssets">¥0</div>
+            <div class="label">💰 净资产</div>
+        </div>
+        <div class="stat-card stat-blue">
+            <div class="num" id="goalAmount">¥0</div>
+            <div class="label">🎯 目标金额</div>
+        </div>
+        <div class="stat-card stat-peach">
+            <div class="num" id="remaining">¥0</div>
+            <div class="label">🏁 还差</div>
+        </div>
+    </div>
+
+    <div class="summary-bar">
+        <div class="summary-half">
+            <div class="amount income-color">¥<span id="totalIncome">0</span></div>
+            <div class="name">📈 总收入</div>
+        </div>
+        <div class="summary-half">
+            <div class="amount expense-color">¥<span id="totalExpense">0</span></div>
+            <div class="name">📉 总支出</div>
+        </div>
+    </div>
+
+    <div class="toggle-row">
+        <button class="toggle-btn active-in" id="btnIn" onclick="setType('income')">🪙 存入</button>
+        <button class="toggle-btn" id="btnOut" onclick="setType('expense')">💳 支出</button>
+    </div>
+
+    <div class="input-group">
+        <span class="icon">🪙</span>
+        <input type="number" id="amountInput" placeholder="输入金额" inputmode="decimal">
+    </div>
+    <div class="input-group">
+        <span class="icon">✏️</span>
+        <input type="text" id="noteInput" placeholder="备注（如：工资、请对象吃饭）">
+    </div>
+
+    <button class="big-btn btn-confirm" id="confirmBtn" onclick="addRecord()">✅ 确认存入</button>
+    <button class="big-btn btn-share" onclick="share()">🔗 分享我的记账本</button>
+
+    <div class="mini-row">
+        <button class="mini-btn" onclick="exportData()">📥 导出备份</button>
+        <button class="mini-btn" onclick="if(confirm('确定清空所有记录？建议先导出备份！')){records=[];saveRecords();updateDisplay();showToast('已清空');}">🗑️ 清空记录</button>
+    </div>
+
+    <div class="records-header">📊 收支记录 <span class="underline"></span></div>
+    <div class="record-list" id="recordList"></div>
+    <div class="empty-tip" id="emptyTip">还没有记录，记下第一笔吧！</div>
+
+    <div class="grass-footer">
+        <div class="grass"><i></i><i></i><i></i></div>
+        <span class="sprout" style="left:20%;bottom:30px;">🌱</span>
+        <span class="sprout" style="left:45%;bottom:38px;animation-delay:0.8s;">🌱</span>
+        <span class="sprout" style="left:70%;bottom:28px;animation-delay:1.4s;">🌱</span>
+        <img src="coins.png" class="coin-deco" style="right:14%;bottom:20px;" alt="">
+        <img src="cat.png" class="coin-deco" style="left:6%;bottom:26px;width:70px;animation-delay:1s;" alt="">
+    </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var urlParams = new URLSearchParams(window.location.search);
+var title = urlParams.get('title') || '2027存钱挑战';
+var goal = parseFloat(urlParams.get('goal')) || 70000;
+var current = parseFloat(urlParams.get('current')) || 0;
+var storageId = 'tracker_' + title + '_' + goal;
+
+document.getElementById('pageTitle').textContent = title;
+
+var recordType = 'income';
+var records = loadRecords();
+
+function loadRecords() {
+    try {
+        var data = localStorage.getItem(storageId + '_records');
+        return data ? JSON.parse(data) : [];
+    } catch (e) { return []; }
+}
+function saveRecords() {
+    localStorage.setItem(storageId + '_records', JSON.stringify(records));
+}
+
+function fmt(n) {
+    n = Math.round(n * 100) / 100;
+    if (Math.abs(n) >= 10000) return (n / 10000).toFixed(2) + '万';
+    return n.toLocaleString('zh-CN');
+}
+
+function setType(t) {
+    recordType = t;
+    var btnIn = document.getElementById('btnIn');
+    var btnOut = document.getElementById('btnOut');
+    var confirmBtn = document.getElementById('confirmBtn');
+    if (t === 'income') {
+        btnIn.className = 'toggle-btn active-in';
+        btnOut.className = 'toggle-btn';
+        confirmBtn.textContent = '✅ 确认存入';
+        confirmBtn.className = 'big-btn btn-confirm';
+    } else {
+        btnIn.className = 'toggle-btn';
+        btnOut.className = 'toggle-btn active-out';
+        confirmBtn.textContent = '✅ 确认支出';
+        confirmBtn.className = 'big-btn btn-confirm expense-mode';
+    }
+}
+
+function addRecord() {
+    var amountInput = document.getElementById('amountInput');
+    var noteInput = document.getElementById('noteInput');
+    var amount = parseFloat(amountInput.value);
+    if (!amount || amount <= 0) { showToast('请输入正确金额'); return; }
+    var now = new Date();
+    var note = noteInput.value.trim();
+    if (!note) note = recordType === 'income' ? '存入' : '支出';
+    records.unshift({
+        amount: amount,
+        note: note,
+        type: recordType,
+        date: now.toLocaleDateString('zh-CN'),
+        time: now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
+        ts: now.getTime()
+    });
+    saveRecords();
+    updateDisplay();
+    amountInput.value = '';
+    noteInput.value = '';
+    showToast(recordType === 'income' ? '存入成功 +' + fmt(amount) : '已记录支出 -' + fmt(amount));
+}
+
+function deleteRecord(idx) {
+    if (!confirm('删除这条记录？')) return;
+    records.splice(idx, 1);
+    saveRecords();
+    updateDisplay();
+    showToast('已删除');
+}
+
+function updateDisplay() {
+    var income = 0, expense = 0;
+    for (var i = 0; i < records.length; i++) {
+        var r = records[i];
+        var t = r.type || 'income';
+        if (t === 'income') income += r.amount;
+        else expense += r.amount;
+    }
+    var net = current + income - expense;
+    var remaining = goal - net;
+    var pct = goal > 0 ? Math.min(100, Math.max(0, net / goal * 100)) : 0;
+
+    document.getElementById('subGoal').textContent = fmt(goal);
+    document.getElementById('netAssets').textContent = fmt(net);
+    document.getElementById('goalAmount').textContent = fmt(goal);
+    document.getElementById('remaining').textContent = remaining > 0 ? fmt(remaining) : '已达成🎉';
+    document.getElementById('totalIncome').textContent = fmt(income);
+    document.getElementById('totalExpense').textContent = fmt(expense);
+    document.getElementById('progressFill').style.width = Math.max(pct, pct > 0 ? 12 : 0) + '%';
+    document.getElementById('progressText').textContent = pct.toFixed(1) + '%';
+
+    renderRecords();
+}
+
+function renderRecords() {
+    var list = document.getElementById('recordList');
+    var empty = document.getElementById('emptyTip');
+    list.innerHTML = '';
+    empty.style.display = records.length ? 'none' : 'block';
+    for (var i = 0; i < records.length; i++) {
+        (function(r, idx) {
+            var t = r.type || 'income';
+            var item = document.createElement('div');
+            item.className = 'record-item';
+            var sign = t === 'income' ? '+' : '-';
+            var color = t === 'income' ? 'income-color' : 'expense-color';
+            item.innerHTML =
+                '<div class="record-info">' +
+                    '<div class="record-note">' + (t === 'income' ? '🪙 ' : '💸 ') + escapeHtml(r.note) + '</div>' +
+                    '<div class="record-date">' + r.date + ' ' + (r.time || '') + '</div>' +
+                '</div>' +
+                '<div class="record-amount ' + color + '">' + sign + fmt(r.amount) + '</div>' +
+                '<button class="record-del">删除</button>';
+            item.querySelector('.record-del').onclick = function() { deleteRecord(idx); };
+            list.appendChild(item);
+        })(records[i], i);
+    }
+}
+
+function escapeHtml(s) {
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+}
+
+function exportData() {
+    var csv = '日期,时间,类型,金额,备注\n';
+    for (var i = 0; i < records.length; i++) {
+        var r = records[i];
+        var t = (r.type || 'income') === 'income' ? '存入' : '支出';
+        csv += r.date + ',' + (r.time || '') + ',' + t + ',' + r.amount + ',"' + (r.note || '') + '"\n';
+    }
+    var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = title + '_备份.csv';
+    a.click();
+    showToast('已导出备份');
+}
+
+function share() {
+    var url = location.href.split('?')[0].replace('tracker.html', 'index.html');
+    var text = '我发现一个超好用的存钱记账工具，3秒创建你自己的专属记账本，快来试试！';
+    if (navigator.share) {
+        navigator.share({ title: '记账本生成器', text: text, url: url }).catch(function() {});
+    } else {
+        prompt('复制链接分享给朋友：', url);
+    }
+}
+
+function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 2000);
+}
+
+updateDisplay();
+</script>
+</body>
+</html>
