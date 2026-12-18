@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>记账本生成器</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #FFF6E3;
+    min-height: 100vh;
+    padding: 20px 16px 100px;
+    color: #6B4F3A;
+    overflow-x: hidden;
+}
+.page { max-width: 460px; margin: 0 auto; position: relative; }
+
+/* 装饰 */
+.deco { position: absolute; pointer-events: none; z-index: 1; }
+.leaf-tl { top: -16px; left: -20px; width: 100px; }
+.star-tr { top: 60px; right: -8px; width: 30px; }
+.star-l { top: 420px; left: -6px; width: 26px; }
+.rays-title { top: 55px; right: 40px; width: 30px; }
+
+/* 头部：女孩横幅 + 标题 */
+.header { position: relative; z-index: 2; }
+.gen-banner { width: 100%; display: block; }
+.header-text { position: absolute; top: 8px; right: 4px; width: 56%; z-index: 3; }
+.title-pill {
+    background: #FFE9A8;
+    border: 2.5px solid #8B6F47;
+    border-radius: 60px 45px 55px 40px / 50px 55px 45px 60px;
+    padding: 12px 16px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: #5D4037;
+}
+.subtitle-pill {
+    margin: 12px auto 0;
+    width: fit-content;
+    background: #FFFFFF;
+    border: 2px dashed #7BC96F;
+    border-radius: 40px;
+    padding: 6px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #558B2F;
+}
+.header-line { width: 100%; display: block; margin-top: -30px; position: relative; z-index: 1; }
+
+/* 表单 */
+.form-zone { position: relative; z-index: 2; margin-top: 6px; }
+.field-label { display: block; height: 40px; margin-top: 14px; }
+.field-label img { height: 40px; display: block; }
+.input-box {
+    width: 100%;
+    background: #FFFFFF;
+    border: 2px solid #8B6F47;
+    border-radius: 18px 14px 20px 16px;
+    padding: 14px 18px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #5D4037;
+    outline: none;
+    margin-top: -6px;
+}
+.input-box::placeholder { color: #B7A88F; font-weight: 400; }
+
+/* 生成按钮 */
+.btn-wrap { position: relative; margin-top: 24px; z-index: 2; }
+.btn-rays-l { position: absolute; left: -12px; top: 8px; width: 34px; z-index: 3; }
+.btn-rays-r { position: absolute; right: -12px; top: 8px; width: 34px; z-index: 3; transform: scaleX(-1); }
+.btn-generate {
+    width: 100%;
+    padding: 15px 0;
+    border: 2.5px solid #8B6F47;
+    border-radius: 50px;
+    background: #93C952;
+    color: #fff;
+    font-size: 21px;
+    font-weight: 800;
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+}
+
+/* 预览条 */
+.preview-bar {
+    margin-top: 16px;
+    background: #F3F9E8;
+    border: 2px solid #8B6F47;
+    border-radius: 40px;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    z-index: 2;
+}
+.preview-bar .flag { width: 40px; height: 40px; }
+.preview-bar .text { flex: 1; font-size: 16px; font-weight: 700; color: #5D4037; text-align: center; }
+
+/* 使用提示 */
+.tips-box {
+    margin-top: 20px;
+    background: #EDF5FC;
+    border: 2.5px solid #9BB8D3;
+    border-radius: 22px;
+    padding: 16px 18px 16px 64px;
+    position: relative;
+    z-index: 2;
+}
+.tips-box .bulb { position: absolute; left: 14px; top: 14px; width: 38px; }
+.tips-title { font-size: 18px; font-weight: 800; color: #3D6EA5; }
+.tips-item { font-size: 15px; font-weight: 600; color: #4A5568; margin-top: 8px; line-height: 1.5; }
+
+/* 底部草丛 */
+.grass-footer { position: fixed; bottom: 0; left: 0; right: 0; z-index: 1; pointer-events: none; }
+.grass-footer img { width: 100%; display: block; }
+
+/* 提示条 */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 110px;
+    transform: translateX(-50%) translateY(20px);
+    background: #5D4037;
+    color: #FFE9A8;
+    padding: 12px 26px;
+    border-radius: 40px;
+    font-size: 15px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s;
+    z-index: 99;
+    border: 2px solid #FFE9A8;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="page">
+
+    <img src="leaf.png" class="deco leaf-tl" alt="">
+    <img src="star.png" class="deco star-tr" alt="">
+    <img src="star.png" class="deco star-l" alt="">
+    <img src="rays-yellow.png" class="deco rays-title" alt="">
+
+    <!-- 头部 -->
+    <div class="header">
+        <img src="gen-banner.png" class="gen-banner" alt="">
+        <div class="header-text">
+            <div class="title-pill">🎯 记账本生成器</div>
+            <div class="subtitle-pill">3秒创建你的专属存钱工具</div>
+        </div>
+    </div>
+
+    <!-- 表单 -->
+    <div class="form-zone">
+        <label class="field-label"><img src="label-title.png" alt="页面标题"></label>
+        <input class="input-box" type="text" id="titleInput" value="2027存钱挑战" placeholder="给你的记账本起个名字">
+
+        <label class="field-label"><img src="label-goal.png" alt="目标金额"></label>
+        <input class="input-box" type="number" id="goalInput" value="70000" placeholder="你想存多少钱？" inputmode="numeric">
+
+        <label class="field-label"><img src="label-current.png" alt="当前存款"></label>
+        <input class="input-box" type="number" id="currentInput" value="0" placeholder="现在已经存了多少？" inputmode="decimal">
+    </div>
+
+    <!-- 生成按钮 -->
+    <div class="btn-wrap">
+        <img src="rays-yellow.png" class="btn-rays-l" alt="">
+        <img src="rays-yellow.png" class="btn-rays-r" alt="">
+        <button class="btn-generate" onclick="generate()">📋 生成我的记账本</button>
+    </div>
+
+    <!-- 预览 -->
+    <div class="preview-bar">
+        <div class="text" id="previewText">预览：目标 7万 ｜ 当前 0元</div>
+        <img src="preview-flag.png" class="flag" alt="">
+    </div>
+
+    <!-- 使用提示 -->
+    <div class="tips-box">
+        <img src="tip-bulb.png" class="bulb" alt="">
+        <div class="tips-title">使用提示：</div>
+        <div class="tips-item">1. 生成后会跳转到你的专属记账本</div>
+        <div class="tips-item">2. 可以收藏链接或添加到手机主屏幕</div>
+        <div class="tips-item">3. 数据保存在本地，刷新不会丢失</div>
+    </div>
+
+</div>
+
+<div class="grass-footer"><img src="footer-grass.png" alt=""></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function fmt(n) {
+    n = Math.round(n * 100) / 100;
+    if (Math.abs(n) >= 10000) return (n / 10000) + '万';
+    return n + '元';
+}
+
+function updatePreview() {
+    var goal = parseFloat(document.getElementById('goalInput').value) || 0;
+    var current = parseFloat(document.getElementById('currentInput').value) || 0;
+    document.getElementById('previewText').textContent = '预览：目标 ' + fmt(goal) + ' ｜ 当前 ' + fmt(current);
+}
+
+document.getElementById('goalInput').addEventListener('input', updatePreview);
+document.getElementById('currentInput').addEventListener('input', updatePreview);
+updatePreview();
+
+function generate() {
+    var title = document.getElementById('titleInput').value.trim() || '我的存钱计划';
+    var goal = parseFloat(document.getElementById('goalInput').value) || 0;
+    var current = parseFloat(document.getElementById('currentInput').value) || 0;
+    if (goal <= 0) { showToast('请输入目标金额'); return; }
+    var url = './tracker.html?title=' + encodeURIComponent(title) + '&goal=' + goal + '&current=' + current;
+    window.location.href = url;
+}
+
+function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 2000);
+}
+</script>
+</body>
+</html>
